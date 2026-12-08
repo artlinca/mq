@@ -1,0 +1,6 @@
+DEFINE CHANNEL('Test.APP.SVRCONN') +
+       CHLTYPE(SVRCONN) +
+       TRPTYPE(TCP) +
+       SSLCIPH('TLS_AES_256_GCM_SHA384') +
+       SSLCAUTH(OPTIONAL) +
+       CERTLABL('default')

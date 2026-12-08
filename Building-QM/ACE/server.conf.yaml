@@ -1,0 +1,4 @@
+ResourceManagers:
+  JVM:
+    truststoreFile: '/home/aceuser/truststores/testupgrade-trust.p12'
+    truststorePass: 'testupgrade::password'

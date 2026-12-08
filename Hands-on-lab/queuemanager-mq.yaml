@@ -1,0 +1,53 @@
+﻿apiVersion: mq.ibm.com/v1beta1
+kind: QueueManager
+metadata:
+  annotations:
+    com.ibm.mq/write-defaults-spec: 'false'
+  name: mqdev
+spec:
+  license:
+    accept: true
+    license: L-GWLM-M6WVZU
+    use: Development
+  pki:
+    keys:
+      - name: default
+        secret:
+          items:
+            - tls.key
+            - tls.crt
+            - ca.crt
+            - ibmdemo.p12
+            - trust.p12
+            - ocp.p12
+            - ocp-trust.p12
+            - ut-trust-ca.crt
+          secretName: example-qm-tls
+    trust:
+      - name: '0'
+        secret:
+          items:
+            - ut-trust-ca.crt
+            - ocp-trust.p12
+            - trust.p12
+          secretName: example-qm-tls
+  queueManager:
+    availability:
+      type: SingleInstance
+      updateStrategy: RollingUpdate
+    ini:
+      - configMap:
+          items:
+            - aceqm.ini
+          name: aceqm-ini
+    storage:
+      defaultClass: ocs-external-storagecluster-cephfs
+      queueManager:
+        class: ocs-external-storagecluster-cephfs
+        type: persistent-claim
+  version: 10.0.0.0-r2
+  web:
+    enabled: true
+    manualConfig:
+      configMap:
+        name: webuser

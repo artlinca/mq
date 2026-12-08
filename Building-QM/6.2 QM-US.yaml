@@ -1,0 +1,130 @@
+apiVersion: mq.ibm.com/v1beta1
+kind: QueueManager
+metadata:
+  name: exampleqm
+  labels:
+    role: Live
+spec:
+  license:
+    accept: true
+    license: L-VEMB-RABZSN
+    use: NonProduction
+    metric: VirtualProcessorCore
+  tracing:
+    agent: {}
+    collector: {}
+    enabled: false
+    namespace: ''
+  terminationGracePeriodSeconds: 30
+  pki:
+    keys:
+      - name: default
+        secret:
+          items:
+            - tls.key
+            - tls.crt
+            - ca.crt
+            - ibmdemo.p12
+            - trust.p12
+          secretName: example-qm-tls
+  securityContext:
+    initVolumeAsRoot: false
+    readOnlyRootFilesystem: false
+  web:
+    console:
+      authentication:
+        provider: manual
+      authorization:
+        provider: manual
+    enabled: true
+    manualConfig:
+      configMap:
+        name: webuser
+    route:
+      enabled: true
+  service: {}
+  version: 10.0.0.0-r2
+  telemetry:
+    tracing:
+      instana:
+        enabled: false
+        protocol: http
+  queueManager:
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+      tls:
+        provider: none
+    ini:
+      - configMap:
+          items:
+            - nhacrr.ini
+          name: nhacrr-configmap
+    resources:
+      limits:
+        cpu: '1'
+        memory: 1Gi
+      requests:
+        cpu: '1'
+        memory: 1Gi
+    readinessProbe:
+      failureThreshold: 1
+      initialDelaySeconds: 0
+      periodSeconds: 5
+      successThreshold: 1
+      timeoutSeconds: 3
+    route:
+      enabled: true
+    name: EXAMPLEQM
+    livenessProbe:
+      failureThreshold: 1
+      initialDelaySeconds: 0
+      periodSeconds: 10
+      successThreshold: 1
+      timeoutSeconds: 5
+    imagePullPolicy: IfNotPresent
+    debug: false
+    startupProbe:
+      failureThreshold: 24
+      initialDelaySeconds: 0
+      periodSeconds: 5
+      successThreshold: 1
+      timeoutSeconds: 5
+    mqsc:
+      - configMap:
+          items:
+            - nhacrr.mqsc
+          name: nhacrr-configmap
+    logFormat: Basic
+    availability:
+      nativeHAGroups:
+        local:
+          name: markham
+          role: Live
+          route:
+            enabled: true
+          tls:
+            key:
+              secretName: ''
+        remotes:
+          - addresses:
+              - 'exampleqm-ibm-mq-nhacrr-mq-uk.apps.itz-2izlfo.hub04-lb.techzone.ibm.com:443'
+            name: london
+      tls:
+        secretName: nhacrr-qm-replication
+      type: NativeHA
+      updateStrategy: RollingUpdate
+    storage:
+      allowVolumeExpansion: false
+      persistedData:
+        enabled: false
+      queueManager:
+        size: 2Gi
+        type: persistent-claim
+      recoveryLogs:
+        enabled: false
+      scratch:
+        enabled: true
+      tmp:
+        enabled: true
